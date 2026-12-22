@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Ціна корони — світ</title>
+<meta name="description" content="Світ гри за книгою «Цена короны». Політай вороном Невермором над Естравелом, Наньґо та Хіноморі. Відкривається в браузері телефона й комп’ютера.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1013">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ціна корони">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ціна корони">
+<meta property="og:description" content="Світ гри за книгою «Цена короны». Політай вороном Невермором над Естравелом, Наньґо та Хіноморі. Відкривається в браузері телефона й комп’ютера.">
+<meta property="og:url" content="https://kurpilvital2006-glitch.github.io/cina-korony/">
+<meta property="og:image" content="https://kurpilvital2006-glitch.github.io/cina-korony/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css?v=06ec5dda">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" crossorigin>
+</head>
+<body class="loading">
+<canvas id="c" aria-label="3D"></canvas>
+<div id="touch"></div>
+<div id="hud">
+ <button id="mm" data-l="map"><canvas id="mmc" width="240" height="240"></canvas><i>N</i></button>
+ <nav id="bar">
+  <button id="bTour" data-l="tour"><svg viewBox="0 0 24 24"><path d="M3 17c4 0 4-10 9-10s5 10 9 10"/><circle cx="3" cy="17" r="1.6"/><circle cx="21" cy="17" r="1.6"/></svg></button>
+  <button id="bCam" data-l="cam"><svg viewBox="0 0 24 24"><path d="M2 9c4-1 6 0 8 3 1-2 1-4 0-6 3 0 5 2 5 5 3-1 5-1 7 1-3 0-5 1-7 3-1 2-3 3-5 3l-2 3-1-3C5 17 3 14 2 9z"/></svg></button>
+  <button id="bTime" data-l="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
+  <button id="bSet" data-l="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  <button id="bHide" data-l="hide"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM4 4l16 16"/></svg></button>
+ </nav>
+ <div id="joy"><b></b></div>
+ <div id="lift">
+  <button id="bUp" data-l="up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button id="bSp"><span></span><em><u></u><u></u><u></u></em></button>
+  <button id="bDn" data-l="down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+ </div>
+ <p id="hint" role="status"></p>
+</div>
+<div id="cap" aria-live="polite"><h2></h2><p></p></div>
+<section id="pTime" class="pop" hidden>
+ <div class="seg" id="tods"></div>
+ <label class="rng"><span id="clk">16:30</span><input id="tod" type="range" min="0" max="24" step=".05"></label>
+ <label class="rng"><span data-t="mist"></span><input id="mist" type="range" min="0" max="3" step=".05" value="1"></label>
+ <label class="chk"><input id="flow" type="checkbox"><span data-t="flow"></span></label>
+</section>
+<section id="pSet" class="pop" hidden>
+ <div class="row"><span data-t="lang"></span><div class="seg" id="langs"><button data-v="uk">Українська</button><button data-v="ru">Русский</button></div></div>
+ <div class="row"><span><b data-t="q"></b><small data-t="qnote"></small></span><div class="seg" id="qs"><button data-v="low"></button><button data-v="mid"></button><button data-v="high"></button></div></div>
+ <label class="rng"><span data-t="sens"></span><input id="sens" type="range" min=".4" max="2.2" step=".05" value="1"></label>
+ <label class="chk"><input id="snd" type="checkbox" checked><span data-t="snd"></span></label>
+ <label class="chk"><input id="inv" type="checkbox"><span data-t="inv"></span></label>
+</section>
+<section id="map" hidden>
+ <canvas id="mc"></canvas>
+ <button id="mClose" data-l="close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+ <div id="chips"></div>
+ <article id="card" hidden><div><h3></h3><p></p></div><button id="cGo"></button></article>
+</section>
+<main id="load">
+ <img id="art" alt="" src="data/map.webp?v=06ec5dda">
+ <div class="in">
+  <h1></h1><p class="mt"></p>
+  <div class="seg" id="lang0"><button data-v="uk">Українська</button><button data-v="ru">Русский</button></div>
+  <div class="go"><div id="prog"><b></b></div><span id="lt"></span><button id="enter" hidden></button></div>
+ </div>
+</main>
+<script type="module" src="js/ui.js?v=06ec5dda"></script>
+</body>
+</html>
