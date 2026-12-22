@@ -1,6 +1,6 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=06ec5dda';import{png,bitmap,tiles,noiseTex,prog,grab,clamp,lerp,ss}from'./util.js?v=06ec5dda';import{Terrain,N,M}from'./terrain.js?v=06ec5dda';import{Water}from'./water.js?v=06ec5dda';import{sky,setTime,TOD}from'./sky.js?v=06ec5dda';import{Post}from'./post.js?v=06ec5dda';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=abbd4c39';import{png,bitmap,tiles,noiseTex,prog,grab,clamp,lerp,ss}from'./util.js?v=abbd4c39';import{Terrain,N,M}from'./terrain.js?v=abbd4c39';import{Water}from'./water.js?v=abbd4c39';import{sky,setTime,TOD}from'./sky.js?v=abbd4c39';import{Post}from'./post.js?v=abbd4c39';
 const qs=new URLSearchParams(location.search);const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);
-export const QL={low:{n:'low',dpr:1,lod:1.55,detail:.6,msaa:0,bloom:4,cloud:3,sh:1024,near:55,far:.55,grass:{far:[1500,27,7,1,.85,.030,0]},tex:256,an:1},mid:{n:'mid',dpr:1.5,lod:1.9,detail:.85,msaa:0,bloom:5,cloud:4,sh:1536,near:95,far:.8,grass:{near:[2300,15,8,1,.48,.019,0],far:[3600,44,7,1,.95,.030,13],cards:[1800,34]},tex:512,an:2},high:{n:'high',dpr:1.8,lod:2.4,detail:1.2,msaa:4,bloom:6,cloud:6,sh:2048,near:150,far:1.15,grass:{near:[9000,24,10,2,.46,.015,0],far:[12000,66,8,1,.95,.028,20],cards:[9000,56]},tex:512,an:8}};
+export const QL={low:{n:'low',dpr:1,lod:2,detail:.85,msaa:0,bloom:4,cloud:3,sh:1024,shr:1.15,near:62,tree:700,rock:30,house:[110,700,900],grass:{far:[2000,34,7,1,.90,.033,0]},tex:256,an:1},mid:{n:'mid',dpr:1.5,lod:2.7,detail:1.3,msaa:0,bloom:5,cloud:4,sh:1536,shr:1.45,near:120,tree:1300,rock:48,house:[200,1500,1600],grass:{near:[2300,15,8,1,.48,.019,0],far:[4600,54,7,1,1.0,.034,13],cards:[2400,42]},tex:512,an:2},high:{n:'high',dpr:1.8,lod:3.6,detail:2,msaa:4,bloom:6,cloud:6,sh:2048,shr:1.8,near:190,tree:2600,rock:64,house:[330,2800,2600],grass:{near:[9000,24,10,2,.46,.015,0],far:[12000,66,8,1,.95,.028,20],cards:[9000,56]},tex:512,an:8}};
 const G=globalThis.G={T,U,mob};
 export async function boot(ui){
  const cv=document.getElementById('c');let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false,alpha:false})}catch(e){ui.fail('webgl');return}
@@ -24,11 +24,11 @@ export async function boot(ui){
  const sc=G.sc=new T.Scene();sc.matrixWorldAutoUpdate=true;const cam=G.cam=new T.PerspectiveCamera(58,1,1,60000);
  const D={H,ctl:c,zone:z};const ter=G.ter=new Terrain(D,tGA,tGN,W,q);sc.add(ter.mesh);G.water=new Water(W,U.tNoise.value,sc);G.sky=sky(sc,q);G.post=new Post(r,q);
  await ui.step(.94);
- const{Trees}=await import('./trees.js?v=06ec5dda');G.trees=new Trees(G,lc,la);await ui.step(.96);
- const{Rocks}=await import('./rocks.js?v=06ec5dda');new Rocks(G,tGA);const{Lotus}=await import('./lotus.js?v=06ec5dda');G.lotus=new Lotus(G);const{Town}=await import('./town.js?v=06ec5dda');G.town=new Town(G,tAA,tAN);await ui.step(.97);
- const{Shadows}=await import('./shadow.js?v=06ec5dda');G.shadow=new Shadows(G);
- const{Life}=await import('./life.js?v=06ec5dda');G.life=new Life(G);
- const{Fly}=await import('./fly.js?v=06ec5dda');G.fly=new Fly(G);
+ const{Trees}=await import('./trees.js?v=abbd4c39');G.trees=new Trees(G,lc,la);await ui.step(.96);
+ const{Rocks}=await import('./rocks.js?v=abbd4c39');new Rocks(G,tGA);const{Lotus}=await import('./lotus.js?v=abbd4c39');G.lotus=new Lotus(G);const{Town}=await import('./town.js?v=abbd4c39');G.town=new Town(G,tAA,tAN);await ui.step(.97);
+ const{Shadows}=await import('./shadow.js?v=abbd4c39');G.shadow=new Shadows(G);
+ const{Life}=await import('./life.js?v=abbd4c39');G.life=new Life(G);
+ const{Fly}=await import('./fly.js?v=abbd4c39');G.fly=new Fly(G);
  setTime(TOD.t);
  let dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,q.dpr)*(q.scale||1);r.setPixelRatio(1);const W2=Math.round(w*dpr),H2=Math.round(h*dpr);r.setSize(W2,H2,false);G.post.size(W2,H2);cam.aspect=w/h;G.fov=cam.fov=w<h?70:56;cam.updateProjectionMatrix();U.uRes.value.set(W2,H2)};G.size=size;addEventListener('resize',size);size();
  // автоекспозиція: яка частка видимої землі в тіні гір
@@ -44,7 +44,9 @@ export async function boot(ui){
  {const F=G.fly,p0=F.pos.clone(),y=F.yaw,pt=F.pitch,v=U.uNight.value;for(const[x,yy,z,a]of[[-1240,70,-1520,2.4],[4500,30,-1330,1],[1330,60,250,.8]]){F.pos.set(x,yy,z);F.yaw=F.ty=a;F.snap=true;G.frame(.016);await ui.step(.985)}F.pos.copy(p0);F.yaw=F.ty=F.head=y;F.pitch=F.tp=pt;F.vel.set(0,0,0);F.snap=true;G.frame(.016)}
  await ui.step(1);
  // адаптивна роздільність: перші секунди підлаштовуємось швидко, далі обережно; на екранах 120+ Гц малюємо через кадр
+ // якщо й найменша роздільність не рятує, скорочуємо дальність: спершу трава й далекі дерева, потім рельєф і тіні
+ let eco=0;G.eco=k=>{eco=k;G.trees.bald=k>0;G.trees.im.uniforms.uD.value=G.trees.D=q.tree*[1,.6,.45][k];ter.mat.uniforms.uDet.value=q.detail*[1,.8,.6][k];ter.mat.uniforms.uLod.value=q.lod*[1,1,.72][k];q.shr=QL[q.n].shr*[1,.8,.6][k];q.house=QL[q.n].house.map(v=>v*[1,.8,.6][k])};
  let last=performance.now(),acc=0,n=0,slow=0,fast=0,win=0,top=1;const loop=t=>{requestAnimationFrame(loop);if(G.hold||t-last<9.5)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(document.hidden){acc=n=0;return}if(!G.hold2)G.frame(dt);if(G.tick)G.tick(dt);if(G.hold2){acc=n=0;return}acc+=dt;n++;
   if(acc>(win<6?.8:1.6)){const f=n/acc,z=q.scale||1;G.fps=f;acc=n=0;win++;if(qs.has('fix'))return;if(f<27){slow++;fast=0}else{slow=Math.max(0,slow-1);fast=f>52?fast+1:0}
-   if(slow>=(win<6?1:2)&&z>.56){q.scale=Math.max(.56,z*(f<19?.74:.86));top=Math.min(top,z*.97);slow=0;size()}else if(fast>9&&z<top-.03){q.scale=Math.min(top,z*1.1);fast=0;size()}}};
+   if(slow>=3&&z<=.56&&eco<2){G.eco(eco+1);slow=0}else if(slow>=(win<6?1:2)&&z>.56){q.scale=Math.max(.56,z*(f<19?.74:.86));top=Math.min(top,z*.97);slow=0;size()}else if(fast>9&&z<top-.03){q.scale=Math.min(top,z*1.1);fast=0;size()}}};
  if(!qs.has('hold'))requestAnimationFrame(loop);return G}

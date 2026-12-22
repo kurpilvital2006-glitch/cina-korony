@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=06ec5dda';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=abbd4c39';
 export function waveTex(noise){const N=256,s=noise.image.data,o=new Uint8Array(N*N*4),g=(x,y)=>s[(((y+N)%N)*N+(x+N)%N)*4+1]*.6+s[(((y+N)%N)*N+(x+N)%N)*4+2]*.4;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;o[i]=128+Math.max(-127,Math.min(127,(g(x+1,y)-g(x-1,y))*3.2));o[i+1]=128+Math.max(-127,Math.min(127,(g(x,y+1)-g(x,y-1))*3.2));o[i+2]=g(x,y);o[i+3]=255}
  const t=new T.DataTexture(o,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}

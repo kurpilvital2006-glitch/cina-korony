@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=06ec5dda';import{clamp,lerp}from'./util.js?v=06ec5dda';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=abbd4c39';import{clamp,lerp}from'./util.js?v=abbd4c39';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 export class Terrain{
  constructor(D,ga,gn,W,q){this.H=D.H;this.ctl=D.ctl;this.zone=D.zone;this.W=W;
@@ -8,7 +8,7 @@ export class Terrain{
   const edge=(f)=>{for(let k=0;k<g;k++){const[a,b]=[f(k),f(k+1)],n=pos.length/3;pos.push(pos[a*3],-1,pos[a*3+2],pos[b*3],-1,pos[b*3+2]);ix.push(a,b,n,b,n+1,n,a,n,b,b,n,n+1)}};
   edge(k=>k);edge(k=>g*(g+1)+k);edge(k=>k*(g+1));edge(k=>k*(g+1)+g);
   const G=new T.InstancedBufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setIndex(ix);
-  this.max=700;this.inst=new T.InstancedBufferAttribute(new Float32Array(this.max*4),4).setUsage(T.DynamicDrawUsage);G.setAttribute('iP',this.inst);this.G=G;
+  this.max=1500;this.inst=new T.InstancedBufferAttribute(new Float32Array(this.max*4),4).setUsage(T.DynamicDrawUsage);G.setAttribute('iP',this.inst);this.G=G;
   // квадродерево мін/макс висот
   this.lv=[];const leaf=100,cells=leaf/C;let w=Math.ceil(12800/leaf),h=Math.ceil(9600/leaf),a=new Float32Array(w*h*2);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let mn=1e9,mx=-1e9;for(let v=0;v<=cells;v+=1)for(let u=0;u<=cells;u+=1){const e=this.H[Math.min(M-1,y*cells+v|0)*N+Math.min(N-1,x*cells+u|0)];if(e<mn)mn=e;if(e>mx)mx=e}a[(y*w+x)*2]=mn;a[(y*w+x)*2+1]=mx}
@@ -23,7 +23,7 @@ export class Terrain{
     float k=smoothstep(R*1.45,R*1.92,d);vec2 od=fract(g*16.)*2.*(1./32.);p-=od*s*k;
     float h=hAt(p);if(position.y<0.)h-=s*.13+2.;vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
    fragmentShader:COMMON+SHADOW+LIGHT+/*glsl*/`
-   uniform sampler2DArray tGA,tGN;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet;in vec3 vP;out vec4 o;
+   uniform sampler2DArray tGA,tGN;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet,uShR;in vec3 vP;out vec4 o;
    const float GG=${GG};vec3 aA,aN;float aW;vec2 gx,gy;float nearK;
    void L(int l,float w,vec2 uv,float sc,vec3 tint){if(w<.012)return;vec3 a=uMean[l];vec3 n=vec3(.5,.5,0.);if(nearK>.01){vec2 q=uv*sc;vec3 t=textureGrad(tGA,vec3(q,float(l)),gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,vec3(q,float(l)),gx*sc,gy*sc).rgb,nearK);}aA+=a*tint*w;aN+=(n-.5)*w;aW+=w;}
    void LM(int l,float w,vec2 uv,float sc,vec3 c){if(w<.012)return;vec3 a=uMean[l],n=vec3(.5,.5,0.);float m=dot(a,vec3(.3,.6,.1));if(nearK>.01){vec3 q=vec3(uv*sc,float(l)),t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,q,gx*sc,gy*sc).rgb,nearK);}float k=dot(a,vec3(.3,.6,.1))/m;aA+=mix(vec3(.045,.070,.020),c*.72,smoothstep(.45,1.25,k))*(.50+.50*k)*w;aN+=(n-.5)*w;aW+=w;}
@@ -77,7 +77,7 @@ export class Terrain{
     alb*=mix(1.,.55,smoothstep(1.3,.2,h)*step(-1.,-h+1.3)*step(-20.,coast));
     N=normalize(vec3(N.x+dn.x*1.5*N.y,N.y,N.z+dn.y*1.5*N.y)+rN*2.3);
     float ao=mix(1.,lt.r,.60)*(1.-.55*cover*smoothstep(60.,240.,dist)-.35*cover);
-    float nl=dot(N,uSun);float s=terrSun(vP)*cloudShadow(vP)*shadowAt(vP,N,nl)*(1.-.62*cover*smoothstep(80.,260.,dist));
+    float nl=dot(N,uSun);float s=terrSun(vP)*cloudShadow(vP)*shadowAt(vP,N,nl)*(1.-.62*cover*smoothstep(uShR*.75,uShR*1.5,dist));
     float paddy=(nan+hin)*wField*.5;vec3 c=lit(alb,N,V,ao,s,mix(.75,.35,wSnow),.05+wSnow*.18+wet*.12+paddy*.35,0.);
     c+=alb*uSunC*max(uSun.y,.05)*.17*smoothstep(.08,.6,slope)*(1.-s*step(0.,nl))*(1.-uNight); // світло, відбите від землі на стрімкі схили
     if(uNight>.02)c+=alb*vec3(1.65,.84,.31)*lt2*uNight*(.45+.9*n3.r);

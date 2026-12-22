@@ -1,4 +1,4 @@
-import{U}from'./shader.js?v=06ec5dda';import{clamp,ss,rng}from'./util.js?v=06ec5dda';
+import{U}from'./shader.js?v=abbd4c39';import{clamp,ss,rng}from'./util.js?v=abbd4c39';
 // Увесь звук синтезується на місці: вітер, прибій, птахи, цвіркуни і тиха мелодія струн
 export class Audio{
  constructor(G){this.G=G;this.on=true;this.R=rng(12);this.next=0;this.bird=0;this.k=0}

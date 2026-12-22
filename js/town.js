@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=06ec5dda';import{MB,TYPES,L}from'./build.js?v=06ec5dda';import{hash,clamp}from'./util.js?v=06ec5dda';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=abbd4c39';import{MB,TYPES,L}from'./build.js?v=abbd4c39';import{hash,clamp}from'./util.js?v=abbd4c39';import{SR}from'./shadow.js?v=abbd4c39';
 const WALL=/^(wall_|palis|bridge)/;
 const VS=`in vec4 aM;in vec4 iP;in vec4 iS;out vec2 vU;out vec3 vP,vN,vT;out float vL,vS,vH;
 void loc(out vec3 p,out vec3 n){vec3 s=vec3(iS.x,iS.y,iS.z);p=position;vec3 nn=normal;float sk=floor(aM.x/32.);if(sk>0.){float a=uTime*(sk<1.5?.55:-.7);float cs=cos(a),sn=sin(a);mat2 Q=mat2(cs,sn,-sn,cs);if(sk<1.5){p.xy=Q*(p.xy-vec2(0.,10.4))+vec2(0.,10.4);nn.xy=Q*nn.xy;}else{p.xy=Q*(p.xy-vec2(0.,1.))+vec2(0.,1.);nn.xy=Q*nn.xy;}}p.y=p.y>0.?p.y*s.y:p.y;p.xz*=s.xz;n=normalize(nn/s);float c=cos(iP.w),k=sin(iP.w);mat3 R=mat3(c,0.,-k,0.,1.,0.,k,0.,c);p=R*p;n=R*n;}`;
@@ -42,14 +42,14 @@ export class Town{
  push(p,m){const c=this.grid.get(Math.floor(p.x/60)*1000+Math.floor(p.z/60));if(!c)return false;let hit=false;for(let j=0;j<c.length;j+=2){const y=c[j],k=c[j+1]*4,P=y.P,S=y.S;const dx=p.x-P[k],dz=p.z-P[k+2],r=y.rad[k/4]*1.3+4;if(dx*dx+dz*dz>r*r)continue;const C=Math.cos(P[k+3]),W=Math.sin(P[k+3]);let lx=(dx*C-dz*W),lz=(dx*W+dz*C),ly=p.y-P[k+1],q=false;
    for(const b of y.col){const sx=S[k],sy=S[k+1],sz=S[k+2],hx=b[5]*sx+m,hz=b[7]*sz+m,y0=(b[1]<0?b[1]:b[1]*sy)-m,y1=(b[1]+b[6])*sy+m*.7;if(ly<y0||ly>y1)continue;const ex=lx-b[0]*sx,ez=lz-b[2]*sz,u=ex*b[3]-ez*b[4],v=ex*b[4]+ez*b[3];if(Math.abs(u)>hx||Math.abs(v)>hz)continue;const du=hx-Math.abs(u),dv=hz-Math.abs(v),dy=y1-ly;q=true;if(dy<du&&dy<dv){ly=y1}else{let U=u,V=v;if(du<dv)U=u<0?-hx:hx;else V=v<0?-hz:hz;lx=b[0]*sx+U*b[3]+V*b[4];lz=b[2]*sz-U*b[4]+V*b[3]}}
    if(q){hit=true;p.x=P[k]+lx*C+lz*W;p.z=P[k+2]-lx*W+lz*C;p.y=P[k+1]+ly}}return hit}
- update(cam){const G=this.G,q=G.q,cp=cam.position;this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const pl=this.fr.planes;const L0=q.n=='high'?230:q.n=='mid'?135:80,L1=q.n=='high'?1300:q.n=='mid'?800:460;let fn=0;const[fa,fb,fc]=this.fA.map(x=>x.array);
-  const doS=this.ls.distanceToSquared(cp)>64||G.hold;if(doS)this.ls.copy(cp);const fw=cam.getWorldDirection(this.fw??=new T.Vector3());const alt=clamp(cp.y-Math.max(0,G.ter.h(cp.x,cp.z)),0,900),Rs1=clamp(300+alt*1.7,300,1300)*1.75,Rs0=q.n=='low'?0:170;
+ update(cam){const G=this.G,q=G.q,cp=cam.position;this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const pl=this.fr.planes;const[L0,L1,L2]=q.house;let fn=0;const[fa,fb,fc]=this.fA.map(x=>x.array);
+  const doS=this.ls.distanceToSquared(cp)>64||G.hold;if(doS)this.ls.copy(cp);const fw=cam.getWorldDirection(this.fw??=new T.Vector3());const alt=clamp(cp.y-Math.max(0,G.ter.h(cp.x,cp.z)),0,900),Rs1=SR(q,alt)[1]*1.75,Rs0=q.n=='low'?0:170;
   const psh=(b,P,S,k)=>{const o=b.n*4;if(o>=b.p.array.length)return;const p=b.p.array,s=b.s.array;p[o]=P[k];p[o+1]=P[k+1];p[o+2]=P[k+2];p[o+3]=P[k+3];s[o]=S[k];s[o+1]=S[k+1];s[o+2]=S[k+2];s[o+3]=S[k+3];b.n++};
   for(const y of this.ty){const{P,S,rad,n,g0,g1,s0,s1,big,far}=y;g0.n=g1.n=0;if(doS)s0.n=s1.n=0;const sc=big?Math.max(1,y.R/18):y.R>12?1.5:1;
    for(let i=0;i<n;i++){const k=i*4,x=P[k],Y=P[k+1],z=P[k+2],r=rad[i],dx=x-cp.x,dy=Y-cp.y,dz=z-cp.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)-r;
     if(doS){if(d<Rs0)psh(s0,P,S,k);else if(d<Rs1)psh(s1,P,S,k)}
-    if(d>r*(q.n=='low'?330:620))continue;let ok=true;const cy=Y+r*.4;for(let j=0;j<5;j++){const p=pl[j];if(p.normal.x*x+p.normal.y*cy+p.normal.z*z+p.constant<-r*1.1){ok=false;break}}if(!ok)continue;
-    if(d<L0*sc)psh(g0,P,S,k);else if(d<L1*sc||big||(r>16&&d<4000))psh(g1,P,S,k);
+    if(d>r*L2)continue;let ok=true;const cy=Y+r*.4;for(let j=0;j<5;j++){const p=pl[j];if(p.normal.x*x+p.normal.y*cy+p.normal.z*z+p.constant<-r*1.1){ok=false;break}}if(!ok)continue;
+    if(d<L0*sc)psh(g0,P,S,k);else if(d<L1*sc||big||(r>16&&d<L1*3))psh(g1,P,S,k);
     else if(r>3){const o=fn*4,c=Math.cos(P[k+3]),w=Math.sin(P[k+3]),ox=far[6]*S[k],oz=far[7]*S[k+2];fa[o]=x+ox*c+oz*w;fa[o+1]=Y;fa[o+2]=z-ox*w+oz*c;fa[o+3]=P[k+3];fb[o]=far[0]*S[k];fb[o+1]=far[1]*S[k+1];fb[o+2]=far[2]*S[k+2];fb[o+3]=far[3];fc[o]=far[4];fc[o+1]=far[5][0];fc[o+2]=far[5][1];fc[o+3]=far[5][2];fn++}}
    for(const b of doS?[g0,g1,s0,s1]:[g0,g1]){b.h.instanceCount=b.n;b.me.visible=b.n>0;if(b.n){b.p.clearUpdateRanges();b.p.addUpdateRange(0,b.n*4);b.s.clearUpdateRanges();b.s.addUpdateRange(0,b.n*4);b.p.needsUpdate=b.s.needsUpdate=true}}}
   this.fg.instanceCount=fn;this.fm.visible=fn>0;if(fn)for(const a of this.fA){a.clearUpdateRanges();a.addUpdateRange(0,fn*4);a.needsUpdate=true}}

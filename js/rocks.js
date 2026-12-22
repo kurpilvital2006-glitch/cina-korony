@@ -1,6 +1,6 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=06ec5dda';import{rng}from'./util.js?v=06ec5dda';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=abbd4c39';import{rng}from'./util.js?v=abbd4c39';
 // Валуни: сітка, прив'язана до світу, їде за камерою; місце і розмір вирішує шейдер
-export class Rocks{constructor(G,tGA){const q=G.q,n=q.n=='low'?22:q.n=='mid'?34:46,S=21;
+export class Rocks{constructor(G,tGA){const q=G.q,n=q.rock,S=21;
  // згладжений нерівний камінь: спільні вершини, щоб не було граней
  const stone=det=>{const I=new T.IcosahedronGeometry(1,det).attributes.position,m=new Map(),p=[],ix=[];for(let i=0;i<I.count;i++){const a=I.getX(i),b=I.getY(i),d=I.getZ(i),k=[a,b,d].map(v=>v.toFixed(3)).join();let j=m.get(k);if(j==null){const l=(Math.sin(a*2.7+1)*Math.cos(d*3.1)*.17+Math.sin(b*4.3+a*3)*.09+Math.sin(d*6.1+b*5+a*2)*.06);const cut=Math.max(a*.62+b*.55+d*.56-.62,0)*.7+Math.max(-a*.7+b*.4-d*.59-.60,0)*.7;const s=1+l-cut;j=p.length/3;m.set(k,j);p.push(a*s*1.12,b*s*.74,d*s*.92)}ix.push(j)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g};
  const ring=(det,r0,r1)=>{const b=stone(det),g=new T.InstancedBufferGeometry();g.setAttribute('position',b.attributes.position);g.setAttribute('normal',b.attributes.normal);g.setIndex(b.index);const d=[];for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){const a=x-(n>>1),b=y-(n>>1),l=Math.hypot(a,b);if(l>=r0&&l<r1)d.push(a,b)}g.setAttribute('iG',new T.InstancedBufferAttribute(new Float32Array(d),2));g.instanceCount=d.length/2;return g};

@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=06ec5dda';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=abbd4c39';
 const V=`out vec2 uv0;void main(){uv0=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;const H=`precision highp float;in vec2 uv0;out vec4 o;`;
 export class Post{
  constructor(r,q){this.r=r;this.q=q;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));this.m=new T.Mesh(g);this.m.frustumCulled=false;this.sc=new T.Scene();this.sc.add(this.m);this.cam=new T.Camera();

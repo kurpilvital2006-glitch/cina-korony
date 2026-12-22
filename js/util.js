@@ -14,7 +14,7 @@ export async function png(url,onp){
     s+=st}
   return{w,h,ch,bits,data:o}}
 export const prog={tot:1,got:0,cb:null};
-export async function grab(url){const r=await fetch(url+'?v=06ec5dda');if(!r.ok)throw new Error(url+' '+r.status);const add=n=>{prog.got+=n;prog.cb?.(prog.got/prog.tot)};if(!r.body?.getReader){const b=await r.blob();add(b.size);return b}const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);add(value.length)}return new Blob(c,{type:r.headers.get('content-type')||''})}
+export async function grab(url){const r=await fetch(url+'?v=abbd4c39');if(!r.ok)throw new Error(url+' '+r.status);const add=n=>{prog.got+=n;prog.cb?.(prog.got/prog.tot)};if(!r.body?.getReader){const b=await r.blob();add(b.size);return b}const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);add(value.length)}return new Blob(c,{type:r.headers.get('content-type')||''})}
 export async function bitmap(url){const b=await grab(url);const u=URL.createObjectURL(b),i=new Image();i.src=u;await i.decode();return i}
 export function tiles(img,cols,rows,size,srgb,aniso){ // аркуш -> масив текстур
   const n=cols*rows,out=new Uint8Array(size*size*4*n),c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true}),s=img.width/cols;
